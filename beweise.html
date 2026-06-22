@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Analytische Geometrie | Das Beweis-Labor</title>
+    
+    <!-- KaTeX CSS for textbook math -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    
+    <style>
+        :root {
+            --bg-light: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #cbd5e1;
+            --accent: #4f46e5;
+            --accent-hover: #3730a3;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --success: #10b981;
+            --danger: #ef4444;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .header-title h1 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .header-title p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Tabs for Proofs */
+        .proof-tabs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            background: #f1f5f9;
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: #e2e8f0;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+        }
+
+        /* App Layout */
+        .app-layout {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 70px);
+            position: relative;
+        }
+
+        /* Sidebar - Proof Guide (takes up 55% of width for more text space) */
+        .sidebar {
+            width: 55%;
+            min-width: 500px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            z-index: 5;
+        }
+
+        .panel-content {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        /* Prominent statement card */
+        .math-statement-card {
+            background: rgba(79, 70, 229, 0.05);
+            border: 1px dashed var(--accent);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 5px;
+            font-size: 0.88rem;
+            color: var(--text-primary);
+        }
+
+        /* 3D Viewport (takes up 45% of width to make graphics smaller) */
+        .viewport-container {
+            width: 45%;
+            position: relative;
+            background: #f1f5f9;
+        }
+
+        #canvas-3d {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Controls card in Viewport */
+        .viewport-controls-card {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            backdrop-filter: blur(10px);
+            z-index: 6;
+            box-shadow: var(--card-shadow);
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slider-row label {
+            min-width: 130px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .slider-field {
+            flex: 1;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: #e2e8f0;
+            outline: none;
+            border: 1px solid var(--border-color);
+        }
+
+        .slider-field::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+            transition: transform 0.1s ease;
+        }
+
+        .slider-field::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .slider-value {
+            min-width: 40px;
+            text-align: right;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        /* Proof Steps styling */
+        .proof-step {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .proof-step.solved {
+            background: rgba(16, 185, 129, 0.05);
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+        }
+
+        .proof-step.solved .step-header {
+            color: var(--success);
+        }
+
+        .step-body {
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: var(--text-primary);
+        }
+
+        /* Select box in cloze text */
+        .cloze-select {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--accent);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 0 4px;
+            font-weight: 700;
+        }
+
+        .cloze-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+        }
+
+        .cloze-select.correct {
+            border-color: var(--success) !important;
+            color: var(--success) !important;
+            background: rgba(16, 185, 129, 0.05);
+            pointer-events: none;
+        }
+
+        .cloze-select.wrong {
+            border-color: var(--danger) !important;
+            color: var(--danger) !important;
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .btn-next-step {
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn-next-step:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-back {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .success-banner {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 0.85rem;
+            line-height: 1.45;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* Hints styling - revealed step-by-step */
+        .btn-hint-toggle {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 8px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+        .btn-hint-toggle:hover {
+            background: rgba(79, 70, 229, 0.05);
+        }
+        .step-hint {
+            background: rgba(79, 70, 229, 0.04);
+            border-left: 3px solid var(--accent);
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+            border-radius: 0 4px 4px 0;
+            animation: slideDown 0.2s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <a href="index.html" class="btn-back">⬅ Zurück zum Planer</a>
+            <div class="header-title">
+                <h1>Geometrisches Beweis-Labor</h1>
+                <p>Interaktive Vektorbeweise der Einführungsphase (EF)</p>
+            </div>
+        </div>
+        
+        <div class="proof-tabs">
+            <button class="tab-btn active" id="tab-0" onclick="switchProof(0)">1. Dreiecksungleichung</button>
+            <button class="tab-btn" id="tab-1" onclick="switchProof(1)">2. Skalarprodukt-Herleitung</button>
+            <button class="tab-btn" id="tab-2" onclick="switchProof(2)">3. Orthogonalitätsbedingung</button>
+        </div>
+    </header>
+
+    <!-- App Layout -->
+    <div class="app-layout">
+        
+        <!-- Left Sidebar: Guided Proof Worksheet -->
+        <aside class="sidebar">
+            <div class="panel-content">
+                <div class="panel-title" id="proof-title">Beweis: Dreiecksungleichung</div>
+                
+                <!-- Statement Card -->
+                <div class="math-statement-card">
+                    <strong>Zu beweisende Behauptung (Satz):</strong>
+                    <div id="proof-statement" style="font-size: 1.15rem; margin-top: 8px; text-align: center; font-weight: bold; color: var(--accent);">
+                        <!-- Filled dynamically -->
+                    </div>
+                </div>
+
+                <!-- Setup task description -->
+                <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4; margin-bottom: 10px;" id="proof-task">
+                    Bewege die Regler im 3D-Modell, um das Verhalten der Längen zu untersuchen. Vervollständige anschließend den Beweis Schritt für Schritt.
+                </p>
+
+                <!-- Proof Steps Container -->
+                <div id="steps-container" style="margin-top: 15px;">
+                    <!-- Steps will be generated here dynamically -->
+                </div>
+
+                <!-- Success Banner -->
+                <div class="success-banner" id="proof-success-banner">
+                    <!-- Dynamic text -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Viewport: Interactive 3D Model -->
+        <div class="viewport-container">
+            <div id="canvas-3d"></div>
+            
+            <!-- Live comparison card (visible for proofs 2 & 3) -->
+            <div id="live-comparison-card" style="position: absolute; top: 20px; left: 20px; background: rgba(255, 255, 255, 0.9); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; font-size: 0.82rem; color: var(--text-primary); backdrop-filter: blur(10px); box-shadow: var(--card-shadow); display: none; width: 340px; z-index: 6;">
+                <div id="live-card-title" style="font-weight: bold; margin-bottom: 8px; color: var(--accent); font-size: 0.88rem;">Live-Rechner (Skalarprodukt)</div>
+                <div id="live-card-body" style="display: grid; grid-template-columns: auto 1fr; gap: 6px; font-family: monospace;">
+                    <!-- Filled dynamically -->
+                </div>
+            </div>
+            
+            <!-- Floating Viewport Controls (Sliders) -->
+            <div class="viewport-controls-card">
+                <div class="slider-row">
+                    <label id="slider-r-label" for="slider-r">Parameter r:</label>
+                    <input type="range" id="slider-r" class="slider-field" min="0" max="1" step="0.05" value="0.2">
+                    <span class="slider-value" id="slider-r-val">0.20</span>
+                </div>
+                <div class="slider-row">
+                    <label id="slider-s-label" for="slider-s">Parameter s:</label>
+                    <input type="range" id="slider-s" class="slider-field" min="0" max="1" step="0.05" value="0.8">
+                    <span class="slider-value" id="slider-s-val">0.80</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CDN Libraries -->
+    <!-- Three.js (Core 3D Engine) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- OrbitControls (Rotate, pan, zoom controls) -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- KaTeX JS (LaTeX formatting) -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <!-- App Logic -->
+    <script>
+        // Core states
+        let scene, camera, renderer, controls;
+        let meshGroup;
+        let activeProofIndex = 0;
+        
+        // Slider values (global states)
+        let paramR = 0.2;
+        let paramS = 0.8;
+
+        // Proof data definition with statements, extended clozes and step-specific hints
+        const PROOFS = [
+            {
+                title: "Beweis: Dreiecksungleichung",
+                statement: "$$|\\vec{a} + \\vec{b}| \\le |\\vec{a}| + |\\vec{b}|$$",
+                task: "Beweise für zwei Vektoren $\\vec{a}$ und $\\vec{b}$, dass die Länge ihrer Summe stets kleiner oder gleich der Summe ihrer einzelnen Längen ist.",
+                sliderRLiteral: "Position x_C (r):",
+                sliderSLiteral: "Position y_C (s):",
+                sliderRMin: 0,
+                sliderRMax: 1,
+                sliderSMin: 0,
+                sliderSMax: 1,
+                sliderRDefault: 0.2,
+                sliderSDefault: 0.8,
+                steps: [
+                    {
+                        header: "Schritt 1: Geometrische Intuition",
+                        body: `Der Knickweg $A-C-B$ ist genau dann gleich lang wie die direkte Luftlinie $AB$, wenn der Knickwinkel $\\varphi$ gleich <select class="cloze-select" id="cloze-0-0" onchange="checkAnswer(0, 0)"><option value="">--?</option><option value="wrong">90°</option><option value="correct">0° (kollinear)</option><option value="wrong">180°</option></select> ist. In diesem Fall liegt der Knickpunkt $C$ <select class="cloze-select" id="cloze-0-1" onchange="checkAnswer(0, 1)"><option value="">--?</option><option value="correct">auf</option><option value="wrong">außerhalb</option></select> der Strecke $AB$. Andernfalls ist die Umleitung stets <select class="cloze-select" id="cloze-0-2" onchange="checkAnswer(0, 2)"><option value="">--?</option><option value="correct">länger</option><option value="wrong">kürzer</option></select> als der direkte Weg.`,
+                        hint: "Schau dir das Dreieck im 3D-Modell an. Was passiert mit den Teilstrecken AC und CB, wenn C direkt auf der Linie AB liegt?"
+                    },
+                    {
+                        header: "Schritt 2: Algebraischer Ansatz",
+                        body: `Um dies formal zu beweisen, quadrieren wir beide Seiten der Ungleichung $|\\vec{a} + \\vec{b}| \\le |\\vec{a}| + |\\vec{b}|$. Ausmultiplizieren des linken Terms $(\\vec{a} + \\vec{b}) \\cdot (\\vec{a} + \\vec{b})$ ergibt: $\\vec{a}^2 +$ <select class="cloze-select" id="cloze-1-0" onchange="checkAnswer(1, 0)"><option value="">--?</option><option value="wrong">|a| \\cdot |b|</option><option value="correct">2(\\vec{a} \\cdot \\vec{b})</option><option value="wrong">\\vec{a}^2 + \\vec{b}^2</option></select> $+ \\vec{b}^2$. Da für jeden Vektor $\\vec{v}^2 =$ <select class="cloze-select" id="cloze-1-1" onchange="checkAnswer(1, 1)"><option value="">--?</option><option value="correct">|\\vec{v}|^2</option><option value="wrong">|\\vec{v}|</option><option value="wrong">2|\\vec{v}|</option></select> gilt, entspricht dies $|\\vec{a}|^2 + 2(\\vec{a} \\cdot \\vec{b}) + |\\vec{b}|^2$.`,
+                        hint: "Nutze das Distributivgesetz für das Skalarprodukt: $(\\vec{a}+\\vec{b})\\cdot(\\vec{a}+\\vec{b}) = \\vec{a}\\cdot\\vec{a} + \\vec{a}\\cdot\\vec{b} + \\vec{b}\\cdot\\vec{a} + \\vec{b}\\cdot\\vec{b}$."
+                    },
+                    {
+                        header: "Schritt 3: Das Skalarprodukt abschätzen",
+                        body: `Nach Definition gilt $\\vec{a} \\cdot \\vec{b} = |\\vec{a}| |\\vec{b}| \\cos(\\varphi)$. Da für den Kosinus jedes Winkels gilt: $\\cos(\\varphi) \\le$ <select class="cloze-select" id="cloze-2-0" onchange="checkAnswer(2, 0)"><option value="">--?</option><option value="wrong">0</option><option value="correct">1</option><option value="wrong">0.5</option></select>, folgt daraus für das Skalarprodukt die Abschätzung: $\\vec{a} \\cdot \\vec{b}$ <select class="cloze-select" id="cloze-2-1" onchange="checkAnswer(2, 1)"><option value="">--?</option><option value="correct">\\le</option><option value="wrong">\\ge</option><option value="wrong">=</option></select> $|\\vec{a}| |\\vec{b}|$.`,
+                        hint: "Der Kosinus nimmt Werte im Bereich $[-1, 1]$ an. Welcher maximale Wert kann also für $\\cos(\\varphi)$ eingesetzt werden?"
+                    },
+                    {
+                        header: "Schritt 4: Der Schluss des Beweises",
+                        body: `Durch Einsetzen erhalten wir: $|\\vec{a} + \\vec{b}|^2 \\le |\\vec{a}|^2 + 2|\\vec{a}||\\vec{b}| + |\\vec{b}|^2$. Die rechte Seite entspricht genau der binomischen Formel von: (<select class="cloze-select" id="cloze-3-0" onchange="checkAnswer(3, 0)"><option value="">--?</option><option value="correct">|\\vec{a}| + |\\vec{b}|</option><option value="wrong">|\\vec{a}| - |\\vec{b}|</option></select>)$^2$. Durch Wurzelziehen folgt der Beweis, da Längen im euklidischen Raum stets <select class="cloze-select" id="cloze-3-1" onchange="checkAnswer(3, 1)"><option value="">--?</option><option value="correct">nicht-negativ</option><option value="wrong">negativ</option><option value="wrong">Null</option></select> sind. Q.E.D.`,
+                        hint: "Erinnere dich an die erste binomische Formel: $(x+y)^2 = x^2 + 2xy + y^2$. Hier sind $x = |\\vec{a}|$ und $y = |\\vec{b}|$."
+                    }
+                ],
+                successMsg: "🎓 <b>Beweis vollständig abgeschlossen!</b> Du hast bewiesen, dass der direkte Weg im Vektorraum stets der kürzeste Weg ist (Dreiecksungleichung)."
+            },
+            {
+                title: "Beweis: Herleitung des Skalarprodukts",
+                statement: "$$\\vec{a} \\cdot \\vec{b} = a_1 b_1 + a_2 b_2 + a_3 b_3$$",
+                task: "Leite mithilfe des Kosinussatzes im Dreieck her, warum das geometrische Skalarprodukt genau der algebraischen Koordinatenformel entspricht.",
+                sliderRLiteral: "Vektor b_x (r):",
+                sliderSLiteral: "Vektor b_y (s):",
+                sliderRMin: 0,
+                sliderRMax: 1,
+                sliderSMin: -0.5,
+                sliderSMax: 0.5,
+                sliderRDefault: 0.8,
+                sliderSDefault: 0.35,
+                steps: [
+                    {
+                        header: "Schritt 1: Kosinussatz aufstellen",
+                        body: `Wir spannen mit den Vektoren $\\vec{a}$ und $\\vec{b}$ ein Dreieck auf. Die dritte Seite hat die Vektorlänge $|\\vec{b} - \\vec{a}|$. Der geometrische Kosinussatz für den Zwischenwinkel $\\gamma$ lautet: $|\\vec{b} - \\vec{a}|^2 = |\\vec{a}|^2 + |\\vec{b}|^2 - 2 \\cdot$ <select class="cloze-select" id="cloze-0-0" onchange="checkAnswer(0, 0)"><option value="">--?</option><option value="wrong">|\\vec{a}| |\\vec{b}|</option><option value="correct">|\\vec{a}| |\\vec{b}| \\cos(\\gamma)</option><option value="wrong">\\vec{a} \\cdot \\vec{b}</option></select>.`,
+                        hint: "Erinnere dich an den allgemeinen Kosinussatz im Dreieck: $c^2 = a^2 + b^2 - 2ab \\cos(\\gamma)$. Setze hier die Längen der entsprechenden Vektoren ein."
+                    },
+                    {
+                        header: "Schritt 2: Algebraische Koordinaten ausmultiplizieren",
+                        body: `Wir schreiben die linke Seite mit den Vektorkomponenten auf: $|\\vec{b} - \\vec{a}|^2 = (b_1 - a_1)^2 + (b_2 - a_2)^2 + (b_3 - a_3)^2$. Ausmultiplizieren aller Klammern mit der zweiten binomischen Formel ergibt: $(a_1^2 + a_2^2 + a_3^2) + (b_1^2 + b_2^2 + b_3^2) - 2 \\cdot$ <select class="cloze-select" id="cloze-1-0" onchange="checkAnswer(1, 0)"><option value="">--?</option><option value="correct">(a_1 b_1 + a_2 b_2 + a_3 b_3)</option><option value="wrong">(a_1^2 b_1^2 + a_2^2 b_2^2 + a_3^2 b_3^2)</option></select>.`,
+                        hint: "Multipliziere jede Klammer einzeln aus, z.B. $(b_1-a_1)^2 = b_1^2 - 2a_1 b_1 + a_1^2$. Sortiere dann alle quadratischen Terme nach vorne."
+                    },
+                    {
+                        header: "Schritt 3: Vektorlängen ersetzen",
+                        body: `Da die Summe der quadrierten Komponenten den quadrierten Längen entspricht ($|\\vec{a}|^2 = a_1^2 + a_2^2 + a_3^2$ und $|\\vec{b}|^2 = b_1^2 + b_2^2 + b_3^2$), vereinfacht sich die algebraische Gleichung zu: $|\\vec{b} - \\vec{a}|^2 =$ <select class="cloze-select" id="cloze-2-0" onchange="checkAnswer(2, 0)"><option value="">--?</option><option value="correct">|\\vec{a}|^2 + |\\vec{b}|^2</option><option value="wrong">|\\vec{a}|^2 - |\\vec{b}|^2</option></select> $- 2(a_1 b_1 + a_2 b_2 + a_3 b_3)$.`,
+                        hint: "Ersetze die Summen der quadratischen Terme durch die quadratischen Beträge der Vektoren $\\vec{a}$ und $\\vec{b}$."
+                    },
+                    {
+                        header: "Schritt 4: Gleichsetzen und final Kürzen",
+                        body: `Wir setzen Schritt 1 und Schritt 3 gleich: $|\\vec{a}|^2 + |\\vec{b}|^2 - 2|\\vec{a}||\\vec{b}|\\cos(\\gamma) = |\\vec{a}|^2 + |\\vec{b}|^2 - 2(a_1 b_1 + a_2 b_2 + a_3 b_3)$. Subtrahieren von $|\\vec{a}|^2 + |\\vec{b}|^2$ und Teilen durch $-2$ liefert die Gleichheit: $|\\vec{a}||\\vec{b}|\\cos(\\gamma) =$ <select class="cloze-select" id="cloze-3-0" onchange="checkAnswer(3, 0)"><option value="">--?</option><option value="wrong">a_1^2 + b_1^2</option><option value="correct">a_1 b_1 + a_2 b_2 + a_3 b_3</option></select>. Dies definiert das algebraische Skalarprodukt!`,
+                        hint: "Löse die Gleichung nach dem gemischten Term auf, indem du die quadratischen Längenterme auf beiden Seiten abziehst und anschließend durch den Faktor $-2$ dividierst."
+                    }
+                ],
+                successMsg: "🎓 <b>Beweis vollständig abgeschlossen!</b> Du hast bewiesen, dass die geometrische Projektionsdefinition des Skalarprodukts exakt mit der komponentenweisen Rechenformel übereinstimmt."
+            },
+            {
+                title: "Beweis: Orthogonalitätsbedingung",
+                statement: "$$\\vec{a} \\cdot \\vec{b} = 0 \\iff \\vec{a} \\perp \\vec{b}$$",
+                task: "Zeige mit dem Satz des Pythagoras für Vektoren, warum zwei Vektoren genau dann orthogonal (rechtwinklig) zueinander sind, wenn ihr Skalarprodukt Null ergibt.",
+                sliderRLiteral: "Position x_B (r):",
+                sliderSLiteral: "Abweichung y_B (s):",
+                sliderRMin: 0,
+                sliderRMax: 1,
+                sliderSMin: -0.5,
+                sliderSMax: 0.5,
+                sliderRDefault: 0.8,
+                sliderSDefault: 0.35,
+                steps: [
+                    {
+                        header: "Schritt 1: Pythagoras-Gleichung aufstellen",
+                        body: `Wir zeichnen ein Dreieck $\\triangle ABC$. Die Schenkel verlaufen entlang der Vektoren $\\vec{CA}$ und $\\vec{CB}$. Für einen rechten Winkel bei $C$ fordert Pythagoras: $|\\vec{CB} - \\vec{CA}|^2 =$ <select class="cloze-select" id="cloze-0-0" onchange="checkAnswer(0, 0)"><option value="">--?</option><option value="correct">|\\vec{CA}|^2 + |\\vec{CB}|^2</option><option value="wrong">|\\vec{CA}|^2 - |\\vec{CB}|^2</option><option value="wrong">|\\vec{CA}| \\cdot |\\vec{CB}|</option></select>. Der Vektor $\\vec{CB} - \\vec{CA}$ entspricht dabei geometrisch dem Vektor <select class="cloze-select" id="cloze-0-1" onchange="checkAnswer(0, 1)"><option value="">--?</option><option value="correct">\\overrightarrow{AB}</option><option value="wrong">\\overrightarrow{BA}</option></select>.`,
+                        hint: "Der Satz des Pythagoras besagt: $a^2 + b^2 = c^2$, wobei $c$ die Hypotenuse (gegenüber dem rechten Winkel C) ist. Im Dreieck ABC ist die Hypotenuse die Strecke AB."
+                    },
+                    {
+                        header: "Schritt 2: Die linke Seite ausmultiplizieren",
+                        body: `Wir multiplizieren das Quadrat aus: $(\\vec{CB} - \\vec{CA}) \\cdot (\\vec{CB} - \\vec{CA}) = \\vec{CB}^2 -$ <select class="cloze-select" id="cloze-1-0" onchange="checkAnswer(1, 0)"><option value="">--?</option><option value="wrong">\\vec{CA} \\cdot \\vec{CB}</option><option value="correct">2(\\vec{CA} \\cdot \\vec{CB})</option><option value="wrong">\\vec{CA}^2 - \\vec{CB}^2</option></select> $+ \\vec{CA}^2$. Dies entspricht der <select class="cloze-select" id="cloze-1-1" onchange="checkAnswer(1, 1)"><option value="">--?</option><option value="correct">zweiten</option><option value="wrong">ersten</option><option value="wrong">dritten</option></select> binomischen Formel.`,
+                        hint: "Multipliziere aus: $(\\vec{CB} - \\vec{CA}) \\cdot (\\vec{CB} - \\vec{CA}) = \\vec{CB} \\cdot \\vec{CB} - \\vec{CB} \\cdot \\vec{CA} - \\vec{CA} \\cdot \\vec{CB} + \\vec{CA} \\cdot \\vec{CA}$. Beachte, dass das Skalarprodukt kommutativ ist."
+                    },
+                    {
+                        header: "Schritt 3: Gleichsetzen und Kürzen",
+                        body: `Setzen wir Schritt 1 und Schritt 2 gleich, erhalten wir: $\\vec{CB}^2 - 2(\\vec{CA} \\cdot \\vec{CB}) + \\vec{CA}^2 = |\\vec{CA}|^2 + |\\vec{CB}|^2$. Da für jeden Vektor gilt: $\\vec{v}^2 = |\\vec{v}|^2$, vereinfacht sich die Gleichung durch Subtraktion der Quadrate auf beiden Seiten zu: $-2(\\vec{CA} \\cdot \\vec{CB}) =$ <select class="cloze-select" id="cloze-2-0" onchange="checkAnswer(2, 0)"><option value="">--?</option><option value="correct">0</option><option value="wrong">1</option><option value="wrong">-1</option></select>.`,
+                        hint: "Da $\\vec{v}^2 = |\\vec{v}|^2$ gilt, kannst du $|\\vec{CA}|^2$ und $|\\vec{CB}|^2$ auf beiden Seiten der Gleichung abziehen."
+                    },
+                    {
+                        header: "Schritt 4: Das Endresultat erhalten",
+                        body: `Teilen durch $-2$ liefert die fundamentale Orthogonalitätsbedingung: $\\vec{CA} \\cdot \\vec{CB} =$ <select class="cloze-select" id="cloze-3-0" onchange="checkAnswer(3, 0)"><option value="">--?</option><option value="wrong">1</option><option value="correct">0</option><option value="wrong">-1</option></select>. Das bedeutet: Zwei Vektoren sind genau dann orthogonal zueinander, wenn ihr Skalarprodukt <select class="cloze-select" id="cloze-3-1" onchange="checkAnswer(3, 1)"><option value="">--?</option><option value="correct">gleich Null</option><option value="wrong">größer Null</option><option value="wrong">kleiner Null</option></select> ist.`,
+                        hint: "Teile die Gleichung $-2(\\vec{CA} \\cdot \\vec{CB}) = 0$ durch $-2$."
+                    }
+                ],
+                successMsg: "🎓 <b>Beweis vollständig abgeschlossen!</b> Du hast bewiesen, dass der Satz des Pythagoras im Vektorraum direkt die Orthogonalitätsbedingung (Skalarprodukt = 0) erzwingt."
+            }
+        ];
+
+        // Track how many steps are currently visible (for step-by-step guidance)
+        let visibleStepsCount = 1;
+
+        // Initialize 3D viewport
+        function init3D() {
+            const container = document.getElementById('canvas-3d');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf1f5f9); // Light Gray Background
+
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+            camera.up.set(0, 0, 1); // Z-axis vertical
+            camera.position.set(12, -14, 8);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.maxPolarAngle = Math.PI / 2 - 0.02; // Keep camera above ground
+
+            // Add lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight.position.set(10, -10, 15);
+            scene.add(dirLight);
+
+            // Add grid on ground z=0 (High-contrast slate/light grid for light mode)
+            const gridHelper = new THREE.GridHelper(20, 20, 0x94a3b8, 0xe2e8f0);
+            gridHelper.rotation.x = Math.PI / 2;
+            scene.add(gridHelper);
+
+            meshGroup = new THREE.Group();
+            scene.add(meshGroup);
+
+            // Responsive resizing
+            window.addEventListener('resize', () => {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            });
+
+            // Start animation loop
+            function animate() {
+                requestAnimationFrame(animate);
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        // Helper to draw connecting cylinders
+        function drawCylinder(pStart, pEnd, thickness, colorHex, opacity = 1.0, isDashed = false) {
+            const dist = pStart.distanceTo(pEnd);
+            if (dist < 0.01) return null;
+
+            if (isDashed) {
+                const points = [pStart, pEnd];
+                const lineGeo = new THREE.BufferGeometry().setFromPoints(points);
+                const lineMat = new THREE.LineDashedMaterial({
+                    color: colorHex,
+                    transparent: opacity < 1.0,
+                    opacity: opacity,
+                    dashSize: 0.2,
+                    gapSize: 0.1
+                });
+                const line = new THREE.Line(lineGeo, lineMat);
+                line.computeLineDistances();
+                meshGroup.add(line);
+                return line;
+            } else {
+                const geo = new THREE.CylinderGeometry(thickness, thickness, dist, 8);
+                geo.translate(0, dist / 2, 0);
+                geo.rotateX(Math.PI / 2);
+                const mat = new THREE.MeshStandardMaterial({
+                    color: colorHex,
+                    transparent: opacity < 1.0,
+                    opacity: opacity,
+                    metalness: 0.1,
+                    roughness: 0.5
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.copy(pStart);
+                mesh.lookAt(pEnd);
+                meshGroup.add(mesh);
+                return mesh;
+            }
+        }
+
+        // Text labels inside 3D space
+        function createTextSprite(text, color, scale = 0.3) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.fillRect(0, 0, 128, 64);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3;
+            ctx.strokeRect(2, 2, 124, 60);
+            ctx.font = 'Bold 32px sans-serif';
+            ctx.fillStyle = color;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 64, 32);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            const mat = new THREE.SpriteMaterial({ map: texture, transparent: true });
+            const sprite = new THREE.Sprite(mat);
+            sprite.scale.set(scale * 2, scale, 1);
+            return sprite;
+        }
+
+        // Switch proofs via tabs
+        function switchProof(index) {
+            // Update active tab visual state
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tab-${index}`).classList.add('active');
+
+            activeProofIndex = index;
+            const proof = PROOFS[index];
+
+            // Update sidebar content
+            document.getElementById('proof-title').innerText = proof.title;
+            document.getElementById('proof-task').innerText = proof.task;
+            
+            // Set Behauptung statement
+            document.getElementById('proof-statement').innerHTML = proof.statement;
+
+            // Reset step tracker to 1
+            visibleStepsCount = 1;
+            document.getElementById('proof-success-banner').style.display = 'none';
+
+            // Show or hide live comparison card
+            const compCard = document.getElementById('live-comparison-card');
+            if (index === 1 || index === 2) {
+                compCard.style.display = 'block';
+            } else {
+                compCard.style.display = 'none';
+            }
+
+            // Configure sliders
+            const sliderR = document.getElementById('slider-r');
+            const sliderS = document.getElementById('slider-s');
+            
+            document.getElementById('slider-r-label').innerText = proof.sliderRLiteral;
+            document.getElementById('slider-s-label').innerText = proof.sliderSLiteral;
+
+            sliderR.min = proof.sliderRMin;
+            sliderR.max = proof.sliderRMax;
+            sliderR.step = 0.05;
+            sliderR.value = proof.sliderRDefault;
+
+            sliderS.min = proof.sliderSMin;
+            sliderS.max = proof.sliderSMax;
+            sliderS.step = 0.05;
+            sliderS.value = proof.sliderSDefault;
+
+            paramR = proof.sliderRDefault;
+            paramS = proof.sliderSDefault;
+
+            document.getElementById('slider-r-val').innerText = parseFloat(paramR).toFixed(2);
+            document.getElementById('slider-s-val').innerText = parseFloat(paramS).toFixed(2);
+
+            // Generate steps
+            generateWorksheet();
+            update3DGeometry();
+
+            // Re-render KaTeX on statement card
+            renderMathInElement(document.getElementById('proof-statement'), {
+                delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '$', right: '$', display: false }
+                ],
+                throwOnError: false
+            });
+        }
+
+        // Generate Worksheet steps (renders up to visibleStepsCount)
+        function generateWorksheet() {
+            const container = document.getElementById('steps-container');
+            container.innerHTML = '';
+
+            const proof = PROOFS[activeProofIndex];
+            for (let idx = 0; idx < visibleStepsCount; idx++) {
+                const step = proof.steps[idx];
+                const stepDiv = document.createElement('div');
+                stepDiv.id = `step-${idx}`;
+                stepDiv.className = `proof-step visible`;
+                
+                stepDiv.innerHTML = `
+                    <div class="step-header">Schritt ${idx + 1}</div>
+                    <div class="step-body">${step.body}</div>
+                    
+                    <!-- Step hint toggle -->
+                    <div id="hint-container-${idx}">
+                        <button class="btn-hint-toggle" id="hint-btn-${idx}" onclick="toggleHint(${idx})">💡 Tipp anzeigen</button>
+                        <div class="step-hint" id="hint-text-${idx}" style="display: none;">${step.hint}</div>
+                    </div>
+                    
+                    <div id="step-btn-container-${idx}" style="margin-top: 10px;"></div>
+                `;
+                container.appendChild(stepDiv);
+            }
+
+            // Re-render KaTeX on all rendered steps
+            renderMathInElement(container, {
+                delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '$', right: '$', display: false }
+                ],
+                throwOnError: false
+            });
+        }
+
+        // Toggle step-specific hint
+        function toggleHint(idx) {
+            const hintText = document.getElementById('hint-text-' + idx);
+            const hintBtn = document.getElementById('hint-btn-' + idx);
+            if (!hintText || !hintBtn) return;
+            
+            if (hintText.style.display === 'none') {
+                hintText.style.display = 'block';
+                hintBtn.innerHTML = '💡 Tipp ausblenden';
+            } else {
+                hintText.style.display = 'none';
+                hintBtn.innerHTML = '💡 Tipp anzeigen';
+            }
+        }
+
+        // Check cloze answers
+        function checkAnswer(stepIdx, clozeIdx) {
+            const selectEl = document.getElementById(`cloze-${stepIdx}-${clozeIdx}`);
+            if (!selectEl) return;
+
+            const isCorrect = selectEl.value === 'correct';
+            selectEl.classList.remove('correct', 'wrong');
+            
+            if (isCorrect) {
+                selectEl.classList.add('correct');
+                
+                // Check if all selects in this step are solved
+                const stepDiv = document.getElementById(`step-${stepIdx}`);
+                const selects = stepDiv.querySelectorAll('.cloze-select');
+                let stepComplete = true;
+                selects.forEach(sel => {
+                    if (!sel.classList.contains('correct')) {
+                        stepComplete = false;
+                    }
+                });
+
+                if (stepComplete) {
+                    stepDiv.classList.add('solved');
+                    
+                    // Automatically hide hint once step is solved
+                    const hintBtn = document.getElementById(`hint-btn-${stepIdx}`);
+                    if (hintBtn) hintBtn.style.display = 'none';
+                    const hintText = document.getElementById(`hint-text-${stepIdx}`);
+                    if (hintText) hintText.style.display = 'none';
+
+                    // Render next step button if not final
+                    const proof = PROOFS[activeProofIndex];
+                    if (stepIdx < proof.steps.length - 1) {
+                        const btnContainer = document.getElementById(`step-btn-container-${stepIdx}`);
+                        if (btnContainer && !btnContainer.querySelector('button')) {
+                            const btn = document.createElement('button');
+                            btn.className = 'btn-next-step';
+                            btn.innerHTML = 'Nächsten Schritt einblenden ➜';
+                            btn.onclick = () => {
+                                btn.remove();
+                                showNextStep(stepIdx + 1);
+                            };
+                            btnContainer.appendChild(btn);
+                        }
+                    } else {
+                        // All steps solved! Show success banner
+                        const successBanner = document.getElementById('proof-success-banner');
+                        successBanner.innerHTML = proof.successMsg;
+                        successBanner.style.display = 'block';
+                    }
+                }
+            } else {
+                selectEl.classList.add('wrong');
+            }
+        }
+
+        // Show next step dynamically (does not show future steps)
+        function showNextStep(nextIdx) {
+            visibleStepsCount = nextIdx + 1;
+            
+            const container = document.getElementById('steps-container');
+            const proof = PROOFS[activeProofIndex];
+            const step = proof.steps[nextIdx];
+            
+            const stepDiv = document.createElement('div');
+            stepDiv.id = `step-${nextIdx}`;
+            stepDiv.className = `proof-step visible`;
+            stepDiv.style.opacity = '0';
+            stepDiv.style.transform = 'translateY(10px)';
+            
+            stepDiv.innerHTML = `
+                <div class="step-header">Schritt ${nextIdx + 1}</div>
+                <div class="step-body">${step.body}</div>
+                
+                <!-- Step hint toggle -->
+                <div id="hint-container-${nextIdx}">
+                    <button class="btn-hint-toggle" id="hint-btn-${nextIdx}" onclick="toggleHint(${nextIdx})">💡 Tipp anzeigen</button>
+                    <div class="step-hint" id="hint-text-${nextIdx}" style="display: none;">${step.hint}</div>
+                </div>
+                
+                <div id="step-btn-container-${nextIdx}" style="margin-top: 10px;"></div>
+            `;
+            container.appendChild(stepDiv);
+            
+            // Re-render KaTeX on this new step only
+            renderMathInElement(stepDiv, {
+                delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '$', right: '$', display: false }
+                ],
+                throwOnError: false
+            });
+
+            // Smooth fade-in
+            setTimeout(() => {
+                stepDiv.style.transition = 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
+                stepDiv.style.opacity = '1';
+                stepDiv.style.transform = 'translateY(0)';
+                stepDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 50);
+        }
+
+        // Update 3D visualization based on sliders and active proof
+        function update3DGeometry() {
+            // Clear old geometries
+            while(meshGroup.children.length > 0) {
+                meshGroup.remove(meshGroup.children[0]);
+            }
+
+            const sphereGeo = new THREE.SphereGeometry(0.18, 16, 16);
+
+            // -------------------------------------------------------------
+            // PROOF 1: Dreiecksungleichung
+            // -------------------------------------------------------------
+            if (activeProofIndex === 0) {
+                const vecA = new THREE.Vector3(2, 1, 3);
+                const vecB = new THREE.Vector3(8, 7, 3);
+                
+                // C moves with sliders
+                const cX = 2 + 6 * paramR;
+                const cY = 1 + 6 * paramS;
+                const vecC = new THREE.Vector3(cX, cY, 3);
+
+                // Draw Platforms A, B, C
+                const matA = new THREE.MeshStandardMaterial({ color: 0xef4444 });
+                const meshA = new THREE.Mesh(sphereGeo, matA);
+                meshA.position.copy(vecA);
+                meshGroup.add(meshA);
+                const labelA = createTextSprite("A", '#ef4444', 0.28);
+                labelA.position.copy(vecA).add(new THREE.Vector3(0,0,0.45));
+                meshGroup.add(labelA);
+
+                const meshB = new THREE.Mesh(sphereGeo, matA);
+                meshB.position.copy(vecB);
+                meshGroup.add(meshB);
+                const labelB = createTextSprite("B", '#ef4444', 0.28);
+                labelB.position.copy(vecB).add(new THREE.Vector3(0,0,0.45));
+                meshGroup.add(labelB);
+
+                const matC = new THREE.MeshStandardMaterial({ color: 0xf59e0b });
+                const meshC = new THREE.Mesh(sphereGeo, matC);
+                meshC.position.copy(vecC);
+                meshGroup.add(meshC);
+                const labelC = createTextSprite("C", '#f59e0b', 0.28);
+                labelC.position.copy(vecC).add(new THREE.Vector3(0,0,0.45));
+                meshGroup.add(labelC);
+
+                // Draw lines
+                const distAB = vecA.distanceTo(vecB);
+                const distAC = vecA.distanceTo(vecC);
+                const distCB = vecC.distanceTo(vecB);
+                
+                // Direct path AB (solid green)
+                drawCylinder(vecA, vecB, 0.05, 0x10b981);
+                // Detour path AC and CB (thin orange)
+                drawCylinder(vecA, vecC, 0.04, 0xf59e0b);
+                drawCylinder(vecC, vecB, 0.04, 0xf59e0b);
+
+                // Render dynamic text on lines
+                const midAB = new THREE.Vector3().addVectors(vecA, vecB).multiplyScalar(0.5);
+                const labelAB = createTextSprite(`AB = ${distAB.toFixed(2)}m`, '#10b981', 0.22);
+                labelAB.position.copy(midAB).add(new THREE.Vector3(-0.3, -0.3, 0.3));
+                meshGroup.add(labelAB);
+
+                const midAC = new THREE.Vector3().addVectors(vecA, vecC).multiplyScalar(0.5);
+                const labelAC = createTextSprite(`AC = ${distAC.toFixed(2)}m`, '#f59e0b', 0.2);
+                labelAC.position.copy(midAC).add(new THREE.Vector3(-0.2, 0.2, 0.25));
+                meshGroup.add(labelAC);
+
+                const midCB = new THREE.Vector3().addVectors(vecC, vecB).multiplyScalar(0.5);
+                const labelCB = createTextSprite(`CB = ${distCB.toFixed(2)}m`, '#f59e0b', 0.2);
+                labelCB.position.copy(midCB).add(new THREE.Vector3(0.2, -0.2, 0.25));
+                meshGroup.add(labelCB);
+            }
+
+            // -------------------------------------------------------------
+            // PROOF 2: Skalarprodukt-Herleitung
+            // -------------------------------------------------------------
+            else if (activeProofIndex === 1) {
+                const vecC = new THREE.Vector3(2, 1, 3);
+                const vecA = new THREE.Vector3(2, 5, 3); // CA = (0, 4, 0)
+                
+                // B moves with sliders
+                const bX = 2 + 6 * paramR;
+                const bY = 1 + 4 * paramS;
+                const vecB = new THREE.Vector3(bX, bY, 3);
+
+                // Draw Platforms C, A, B
+                const matC = new THREE.MeshStandardMaterial({ color: 0xef4444 });
+                const meshC = new THREE.Mesh(sphereGeo, matC);
+                meshC.position.copy(vecC);
+                meshGroup.add(meshC);
+                const labelCScheitel = createTextSprite("C (Start)", '#ef4444', 0.28);
+                labelCScheitel.position.copy(vecC).add(new THREE.Vector3(0,0,0.45));
+                meshGroup.add(labelCScheitel);
+
+                const matA = new THREE.MeshStandardMaterial({ color: 0x4f46e5 });
+                const meshA = new THREE.Mesh(sphereGeo, matA);
+                meshA.position.copy(vecA);
+                meshGroup.add(meshA);
+                const labelA = createTextSprite("A", '#4f46e5', 0.28);
+                labelA.position.copy(vecA).add(new THREE.Vector3(0,0,0.45));
+                meshGroup.add(labelA);
+
+                const matB = new THREE.MeshStandardMaterial({ color: 0xf59e0b });
+                const meshB = new THREE.Mesh(sphereGeo, matB);
+                meshB.position.copy(vecB);
+                meshGroup.add(meshB);
+                const labelB = createTextSprite("B", '#f59e0b', 0.28);
+                labelB.position.copy(vecB).add(new THREE.Vector3(0,0,0.45));
+                meshGroup.add(labelB);
+
+                // Draw vectors (CA and CB)
+                drawCylinder(vecC, vecA, 0.05, 0x4f46e5);
+                drawCylinder(vecC, vecB, 0.05, 0xf59e0b);
+                // Dotted hypotenuse
+                drawCylinder(vecA, vecB, 0.03, 0x64748b, 0.5, true);
+
+                // Calculate values
+                const vecCA = new THREE.Vector3().subVectors(vecA, vecC);
+                const vecCB = new THREE.Vector3().subVectors(vecB, vecC);
+                
+                const lenA = vecCA.length();
+                const lenB = vecCB.length();
+                
+                const dotProductAlg = vecCA.x * vecCB.x + vecCA.y * vecCB.y + vecCA.z * vecCB.z;
+                
+                // Cosine of angle
+                let cosGamma = 1.0;
+                let angleDeg = 0.0;
+                if (lenA > 0.01 && lenB > 0.01) {
+                    cosGamma = dotProductAlg / (lenA * lenB);
+                    // clamp to avoid floating point precision errors
+                    cosGamma = Math.max(-1.0, Math.min(1.0, cosGamma));
+                    angleDeg = Math.acos(cosGamma) * (180.0 / Math.PI);
+                }
+                const dotProductGeom = lenA * lenB * cosGamma;
+
+                // Update live-comparison-card
+                document.getElementById('live-card-title').innerText = "Live-Rechner (Skalarprodukt-Herleitung)";
+                document.getElementById('live-card-body').innerHTML = `
+                    <div>&vec;a (&vec;CA):</div><div>[${vecCA.x.toFixed(2)}; ${vecCA.y.toFixed(2)}; ${vecCA.z.toFixed(2)}]</div>
+                    <div>&vec;b (&vec;CB):</div><div>[${vecCB.x.toFixed(2)}; ${vecCB.y.toFixed(2)}; ${vecCB.z.toFixed(2)}]</div>
+                    <div>Winkel &gamma;:</div><div>${angleDeg.toFixed(1)}°</div>
+                    <div style="grid-column: span 2; border-bottom: 1px solid var(--border-color); margin: 4px 0;"></div>
+                    <div style="font-weight: bold; color: var(--accent);">Geometrisch:</div><div style="font-weight: bold; color: var(--accent);">${lenA.toFixed(2)} &middot; ${lenB.toFixed(2)} &middot; cos(${angleDeg.toFixed(1)}°) = ${dotProductGeom.toFixed(2)}</div>
+                    <div style="font-weight: bold; color: var(--success);">Algebraisch:</div><div style="font-weight: bold; color: var(--success);">${vecCA.x.toFixed(2)}&middot;${vecCB.x.toFixed(2)} + ${vecCA.y.toFixed(2)}&middot;${vecCB.y.toFixed(2)} + ${vecCA.z.toFixed(2)}&middot;${vecCB.z.toFixed(2)} = ${dotProductAlg.toFixed(2)}</div>
+                `;
+
+                // Draw right angle indicator at C if orthogonal
+                const isOrthogonal = Math.abs(dotProductAlg) < 0.05;
+                if (isOrthogonal) {
+                    const p1 = new THREE.Vector3(2, 1.4, 3);
+                    const p2 = new THREE.Vector3(2.4, 1, 3);
+                    const pCorner = new THREE.Vector3(2.4, 1.4, 3);
+                    drawCylinder(p1, pCorner, 0.02, 0x475569);
+                    drawCylinder(p2, pCorner, 0.02, 0x475569);
+                }
+            }
+
+            // -------------------------------------------------------------
+            // PROOF 3: Orthogonalitätsbedingung
+            // -------------------------------------------------------------
+            else if (activeProofIndex === 2) {
+                const vecC = new THREE.Vector3(2, 1, 3);
+                const vecA = new THREE.Vector3(2, 5, 3); // CA = (0, 4, 0)
+                
+                // B moves with sliders
+                const bX = 2 + 6 * paramR;
+                const bY = 1 + 4 * paramS;
+                const vecB = new THREE.Vector3(bX, bY, 3);
+
+                // Draw Platforms C, A, B
+                const matC = new THREE.MeshStandardMaterial({ color: 0xef4444 });
+                const meshC = new THREE.Mesh(sphereGeo, matC);
+                meshC.position.copy(vecC);
+                meshGroup.add(meshC);
+                const labelCScheitel = createTextSprite("C (Scheitel)", '#ef4444', 0.28);
+                labelCScheitel.position.copy(vecC).add(new THREE.Vector3(0,0,0.45));
+                meshGroup.add(labelCScheitel);
+
+                const matA = new THREE.MeshStandardMaterial({ color: 0x4f46e5 });
+                const meshA = new THREE.Mesh(sphereGeo, matA);
+                meshA.position.copy(vecA);
+                meshGroup.add(meshA);
+                const labelA = createTextSprite("A", '#4f46e5', 0.28);
+                labelA.position.copy(vecA).add(new THREE.Vector3(0,0,0.45));
+                meshGroup.add(labelA);
+
+                const matB = new THREE.MeshStandardMaterial({ color: 0xf59e0b });
+                const meshB = new THREE.Mesh(sphereGeo, matB);
+                meshB.position.copy(vecB);
+                meshGroup.add(meshB);
+                const labelB = createTextSprite("B", '#f59e0b', 0.28);
+                labelB.position.copy(vecB).add(new THREE.Vector3(0,0,0.45));
+                meshGroup.add(labelB);
+
+                // Draw vectors (CA and CB)
+                drawCylinder(vecC, vecA, 0.05, 0x4f46e5);
+                drawCylinder(vecC, vecB, 0.05, 0xf59e0b);
+                // Dotted hypotenuse
+                drawCylinder(vecA, vecB, 0.03, 0x64748b, 0.5, true);
+
+                // Calculate values
+                const vecCA = new THREE.Vector3().subVectors(vecA, vecC);
+                const vecCB = new THREE.Vector3().subVectors(vecB, vecC);
+                
+                const lenA = vecCA.length();
+                const lenB = vecCB.length();
+                
+                const dotProductAlg = vecCA.x * vecCB.x + vecCA.y * vecCB.y + vecCA.z * vecCB.z;
+                
+                // Cosine of angle
+                let cosGamma = 1.0;
+                let angleDeg = 0.0;
+                if (lenA > 0.01 && lenB > 0.01) {
+                    cosGamma = dotProductAlg / (lenA * lenB);
+                    cosGamma = Math.max(-1.0, Math.min(1.0, cosGamma));
+                    angleDeg = Math.acos(cosGamma) * (180.0 / Math.PI);
+                }
+
+                // Update live-comparison-card
+                document.getElementById('live-card-title').innerText = "Live-Rechner (Orthogonalitätsbedingung)";
+                const isOrth = Math.abs(dotProductAlg) < 0.05;
+                const orthText = isOrth ? '<span style="color: var(--success); font-weight: bold;">JA (90.0°)</span>' : `<span style="color: var(--danger); font-weight: bold;">NEIN (${angleDeg.toFixed(1)}°)</span>`;
+                document.getElementById('live-card-body').innerHTML = `
+                    <div>&vec;CA:</div><div>[${vecCA.x.toFixed(2)}; ${vecCA.y.toFixed(2)}; ${vecCA.z.toFixed(2)}]</div>
+                    <div>&vec;CB:</div><div>[${vecCB.x.toFixed(2)}; ${vecCB.y.toFixed(2)}; ${vecCB.z.toFixed(2)}]</div>
+                    <div>Skalarprodukt:</div><div style="font-weight: bold; color: ${isOrth ? 'var(--success)' : 'var(--text-primary)'};">${dotProductAlg.toFixed(2)}</div>
+                    <div style="grid-column: span 2; border-bottom: 1px solid var(--border-color); margin: 4px 0;"></div>
+                    <div>Orthogonal:</div><div>${orthText}</div>
+                `;
+
+                // Draw right angle indicator at C if orthogonal
+                if (isOrth) {
+                    const p1 = new THREE.Vector3(2, 1.4, 3);
+                    const p2 = new THREE.Vector3(2.4, 1, 3);
+                    const pCorner = new THREE.Vector3(2.4, 1.4, 3);
+                    drawCylinder(p1, pCorner, 0.02, 0x475569);
+                    drawCylinder(p2, pCorner, 0.02, 0x475569);
+                }
+            }
+        }
+
+        // Initialize Slider Handlers
+        document.getElementById('slider-r').addEventListener('input', (e) => {
+            paramR = parseFloat(e.target.value);
+            document.getElementById('slider-r-val').innerText = paramR.toFixed(2);
+            update3DGeometry();
+        });
+
+        document.getElementById('slider-s').addEventListener('input', (e) => {
+            paramS = parseFloat(e.target.value);
+            document.getElementById('slider-s-val').innerText = paramS.toFixed(2);
+            update3DGeometry();
+        });
+
+        // Initialize application on load
+        window.addEventListener('DOMContentLoaded', () => {
+            init3D();
+            switchProof(0);
+        });
+    </script>
+</body>
+</html>
